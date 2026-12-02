@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Data Structures — Step-by-Step Animations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon:#6B1020; --maroon-2:#4A0A16; --maroon-3:#8A1A2E;
+    --gold:#F2B705; --gold-2:#FFD84D; --gold-soft:#FFF3C4;
+    --bg:#F6F1E7; --surface:#FFFFFF; --surface-2:#FFFDF6;
+    --ink:#1E1410; --muted:#6B5D52; --line:#E8DDC9;
+    --stage-bg:#2A0710;
+    --code-bg:#1B0A0E; --code-ink:#FDEFC3;
+    --radius:18px;
+    --shadow:0 18px 40px rgba(74,10,22,.14), 0 3px 10px rgba(74,10,22,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14090C; --surface:#221016; --surface-2:#2A151C;
+      --ink:#FFF6E8; --muted:#D8C2B2; --line:#3D232B;
+      --stage-bg:#1E060D;
+      --shadow:0 18px 40px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,select{font-family:inherit; min-height:44px; min-width:44px}
+  a{color:var(--maroon-3)} @media (prefers-color-scheme:dark){a{color:var(--gold-2)}}
+
+  .wrap{max-width:1220px;margin:0 auto;padding:20px 16px 28px}
+
+  /* Header */
+  .topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+  .kicker{display:inline-flex;align-items:center;gap:8px;background:var(--maroon);color:#fff;font-size:.82rem;font-weight:700;padding:6px 12px;border-radius:999px;letter-spacing:.01em}
+  .kicker i{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
+  h1{font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.15;margin:10px 0 6px;font-weight:700;color:var(--maroon)}
+  @media (prefers-color-scheme:dark){h1{color:var(--gold-2)}}
+  h1 .en{font-family:"JetBrains Mono",monospace;font-size:.62em;letter-spacing:-.02em}
+  .subtitle{margin:0;color:var(--muted);max-width:62ch;font-size:1.02rem}
+  .lecturer{margin-top:8px;font-size:.92rem;color:var(--muted)}
+  .lecturer strong{color:var(--ink)}
+  .lang-btn{
+    border:2px solid var(--maroon); background:var(--surface); color:var(--maroon);
+    font-weight:700; padding:10px 18px; border-radius:999px; cursor:pointer; font-size:.95rem;
+  }
+  @media (prefers-color-scheme:dark){.lang-btn{border-color:var(--gold);color:var(--gold-2)}}
+  .lang-btn:hover{background:var(--gold-soft)} @media (prefers-color-scheme:dark){.lang-btn:hover{background:#3A2418}}
+
+  /* Lesson nav */
+  .lesson-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .lesson-btn{
+    border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:999px; padding:9px 15px; font-weight:700; font-size:.93rem; cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px; box-shadow:0 2px 6px rgba(74,10,22,.06);
+  }
+  .lesson-btn .en{font-family:"JetBrains Mono",monospace;font-size:.8em;font-weight:600;color:var(--muted)}
+  .lesson-btn:hover{border-color:var(--gold)}
+  .lesson-btn.active{background:var(--maroon);border-color:var(--maroon);color:#fff}
+  .lesson-btn.active .en{color:var(--gold-2)}
+
+  /* Layout */
+  .layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.95fr);gap:18px;align-items:start}
+  @media (max-width:920px){.layout{grid-template-columns:1fr}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .stage-card{background:var(--stage-bg);border-color:#3A0E18;color:#FFF6E8}
+  .stage-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px 4px}
+  .stage-title{font-weight:700;font-size:1.02rem;display:flex;gap:10px;align-items:center}
+  .stage-title .dot{width:10px;height:10px;border-radius:3px;background:var(--gold);transform:rotate(45deg);display:inline-block}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-family:"JetBrains Mono",monospace;direction:ltr;font-size:.82rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:6px 10px;border-radius:999px;color:#FFE9A8}
+  .stage-svg-wrap{padding:6px 8px 2px}
+  svg.stage{width:100%;height:auto;display:block}
+  .scene{display:none}
+  .scene.active{display:block}
+  /* SVG transitions — Stack blocks */
+  .blk{transition:transform .85s cubic-bezier(.22,1,.36,1), opacity .55s ease}
+  .blk.hidden{opacity:0;transform:translateY(-150px);pointer-events:none}
+  .blk.shown{opacity:1;transform:translateY(0)}
+  .blk.popped{opacity:.96;transform:translate(168px,-128px) rotate(4deg)}
+  .blk.gone{opacity:0;transform:translate(230px,-190px);pointer-events:none}
+  #peekRing{transition:opacity .35s ease, transform .6s ease; transform-origin:400px 238px}
+  .peek-on{animation:peekPulse 1.15s ease-in-out infinite}
+  @keyframes peekPulse{0%,100%{opacity:.95}50%{opacity:.35}}
+  /* SVG transitions — generic lesson pieces */
+  .dyn{transition:transform .85s cubic-bezier(.22,1,.36,1), opacity .5s ease}
+  .s-off{opacity:0;transform:translateY(-130px);pointer-events:none}
+  .s-on{opacity:1}
+  .s-dim{opacity:.22}
+  .s-outL{opacity:0;transform:translate(-210px,-80px) rotate(-5deg);pointer-events:none}
+  .s-outR{opacity:0;transform:translate(210px,-80px) rotate(5deg);pointer-events:none}
+  .s-gone{opacity:0;transform:translate(240px,-170px);pointer-events:none}
+  .ring-on{animation:peekPulse 1.15s ease-in-out infinite}
+  .is-min .tf{fill:#FFF3C4}
+  .is-min .lf{fill:#D9A400}
+  .is-min .rf{fill:#B97E00}
+  .is-sorted .tf{fill:#F2B705}
+  .is-sorted .lf{fill:#B97E00}
+  .is-sorted .rf{fill:#8A5E00}
+  @media (prefers-reduced-motion: reduce){
+    .blk,.dyn,#topPointer{transition:none} .peek-on,.ring-on{animation:none}
+  }
+
+  /* Controls */
+  .controls{padding:12px 14px 16px;border-top:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.18)}
+  .controls-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{
+    border:0;cursor:pointer;border-radius:12px;padding:11px 16px;font-weight:700;font-size:.96rem;
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  }
+  .btn-primary{background:var(--gold);color:#2A1500;min-width:132px}
+  .btn-primary:hover{background:var(--gold-2)}
+  .btn-ghost{background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,255,255,.2)}
+  .btn-ghost:hover{background:rgba(255,255,255,.16)}
+  .btn:disabled{opacity:.38;cursor:not-allowed}
+  .speed{margin-inline-start:auto;display:flex;align-items:center;gap:8px;color:#FFE9A8;font-size:.9rem;font-weight:600}
+  .speed select{background:#fff;color:#1E1410;border:0;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer;min-height:44px}
+  .progress{list-style:none;display:flex;gap:6px;padding:14px 2px 2px;margin:0;flex-wrap:wrap}
+  .progress li{
+    flex:1 1 0;min-width:38px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:.82rem;font-weight:700;
+    padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.07);color:#D9C7B8;border:1px solid rgba(255,255,255,.1);
+  }
+  .progress li small{display:block;font-family:inherit;font-weight:600;font-size:.72rem;margin-top:2px;line-height:1.3}
+  @media (max-width:520px){
+    pre.code{font-size:.74rem;padding:12px 8px;line-height:1.85}
+    pre.code .ln{padding:1px 6px}
+    .progress li small{font-size:.66rem}
+  }
+  .progress li.active{background:var(--gold);color:#2A1500;border-color:var(--gold)}
+  .progress li.done{background:var(--maroon-3);color:#fff;border-color:var(--maroon-3)}
+  .hint{margin:10px 2px 0;color:#CBB7A6;font-size:.88rem}
+
+  /* Panel */
+  .panel{padding:20px}
+  .op-label{display:inline-block;background:var(--gold);color:#2A1500;font-family:"JetBrains Mono",monospace;direction:ltr;font-weight:700;font-size:.88rem;padding:6px 12px;border-radius:8px}
+  .panel h2{margin:12px 0 8px;font-size:1.45rem;line-height:1.3}
+  .panel p{margin:0;color:var(--muted);font-size:1rem}
+  .rule{height:1px;background:var(--line);margin:18px 0}
+  .state-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .state-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .state-box span{display:block;font-size:.8rem;color:var(--muted);font-weight:600}
+  .state-box strong{font-family:"JetBrains Mono",monospace;font-size:1.25rem;direction:ltr;display:block;margin-top:2px}
+  .code-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .code-head strong{font-size:.95rem}
+  .code-head span{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--muted);direction:ltr}
+  pre.code{
+    margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:14px 12px;overflow-x:auto;
+    font-family:"JetBrains Mono",monospace;font-size:.86rem;line-height:1.9;direction:ltr;text-align:left;
+  }
+  pre.code .ln{display:block;padding:1px 10px;border-radius:7px;white-space:pre}
+  pre.code .ln.active{background:var(--gold);color:#201200;font-weight:700}
+  .tip{margin-top:16px;background:var(--gold-soft);border:1px dashed #D9A400;border-radius:12px;padding:12px 14px;font-size:.94rem;color:#4A3400}
+  @media (prefers-color-scheme:dark){.tip{background:#2E2110;color:#FFE9A8;border-color:#7A5A00}}
+  .tip strong{font-family:"JetBrains Mono",monospace;direction:ltr;display:inline-block}
+
+</style>
+</head>
+<body>
+<!-- shared SVG defs for every scene -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="floorG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#571222"/><stop offset=".55" stop-color="#3D0C18"/><stop offset="1" stop-color="#26060F"/>
+    </linearGradient>
+    <linearGradient id="pedTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9A2438"/><stop offset="1" stop-color="#6B1020"/>
+    </linearGradient>
+    <linearGradient id="wallL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".20"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="wallR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".12"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="soft2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+    <clipPath id="floorClip"><polygon points="400,86 716,268 400,450 84,268"/></clipPath>
+    <marker id="arrGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#F2B705"/>
+    </marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+  <header class="topbar">
+    <div>
+      <span class="kicker"><i></i><span>Step-by-step animations — 8 full lessons</span></span>
+      <h1 id="lessonH1">Pointers</h1>
+      <p class="subtitle" id="lessonSub">A pointer is a variable that stores a memory address — not the value itself.</p>
+      <p class="lecturer">Lecturer: <strong>Eng. Ahmed Ezz AlHimaly</strong> · C++ Data Structures Workshop</p>
+    </div>
+  </header>
+
+  <nav class="lesson-nav" id="lessonNav" aria-label="Lessons"></nav>
+
+  <div class="layout">
+    <!-- ===== STAGE ===== -->
+    <section class="card stage-card" aria-label="Animation stage">
+      <div class="stage-head">
+        <div class="stage-title"><span class="dot"></span><span id="stageTitleText">Animation stage</span></div>
+        <div class="badges">
+          <span class="badge" id="badge1">—</span>
+          <span class="badge" id="badge2">—</span>
+        </div>
+      </div>
+
+      <!-- ============ SCENE: STACK (approved sample scene, unchanged artwork) ============ -->
+      <div class="scene" id="scene-stack">
+      <div class="stage-svg-wrap">
+      <svg class="stage" viewBox="0 0 800 560" role="img" aria-label="Isometric glass stack container with three plates valued 10, 20 and 30">
+        <polygon points="400,330 592,442 400,520 208,442" fill="#000" opacity=".45" filter="url(#soft)"/>
+        <g>
+          <polygon points="262,392 400,472 400,500 262,420" fill="#4A0A16"/>
+          <polygon points="538,392 400,472 400,500 538,420" fill="#38060F"/>
+          <polygon points="400,312 538,392 400,472 262,392" fill="url(#pedTop)" stroke="#B03A4E" stroke-width="1"/>
+          <polygon points="400,326 514,392 400,458 286,392" fill="none" stroke="#FFD84D" stroke-opacity=".35" stroke-width="1.2"/>
+        </g>
+        <g>
+          <polygon points="262,392 400,312 400,116 262,196" fill="url(#wallL)" stroke="#FFD84D" stroke-opacity=".38" stroke-width="1.4"/>
+          <polygon points="538,392 400,312 400,116 538,196" fill="url(#wallR)" stroke="#FFD84D" stroke-opacity=".30" stroke-width="1.4"/>
+          <polygon points="262,392 400,312 400,116 262,196" fill="#F2B705" opacity=".03"/>
+          <polyline points="262,196 400,116 538,196" fill="none" stroke="#FFE9A8" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="262" y1="196" x2="262" y2="392" stroke="#FFE9A8" stroke-opacity=".55" stroke-width="2.4"/>
+          <line x1="538" y1="196" x2="538" y2="392" stroke="#FFE9A8" stroke-opacity=".55" stroke-width="2.4"/>
+        </g>
+        <g class="blk hidden" id="blk10">
+          <polygon points="400,382 502,340 400,368 298,340" fill="#000" opacity=".35" filter="url(#soft2)"/>
+          <polygon points="290,340 400,402 400,440 290,378" fill="#B97E00"/>
+          <polygon points="510,340 400,402 400,440 510,378" fill="#8A5E00"/>
+          <polygon points="400,278 510,340 400,402 290,340" fill="#FFD84D" stroke="#FFF0B3" stroke-width="1.4"/>
+          <text x="400" y="352" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="30" fill="#3A2400">10</text>
+        </g>
+        <g class="blk hidden" id="blk20">
+          <polygon points="400,330 502,288 400,316 298,288" fill="#000" opacity=".32" filter="url(#soft2)"/>
+          <polygon points="290,288 400,350 400,388 290,326" fill="#A33B2A"/>
+          <polygon points="510,288 400,350 400,388 510,326" fill="#7C2A1E"/>
+          <polygon points="400,226 510,288 400,350 290,288" fill="#E86A4E" stroke="#FFB199" stroke-width="1.4"/>
+          <text x="400" y="300" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="30" fill="#FFF3E8">20</text>
+        </g>
+        <g class="blk hidden" id="blk30">
+          <polygon points="400,278 502,236 400,264 298,236" fill="#000" opacity=".30" filter="url(#soft2)"/>
+          <polygon points="290,236 400,298 400,336 290,274" fill="#8A1A2E"/>
+          <polygon points="510,236 400,298 400,336 510,274" fill="#5E0E1E"/>
+          <polygon points="400,174 510,236 400,298 290,236" fill="#B03A4E" stroke="#E88A9A" stroke-width="1.4"/>
+          <text x="400" y="248" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="30" fill="#FFFFFF">30</text>
+        </g>
+        <g id="peekRing" opacity="0">
+          <polygon points="400,158 532,236 400,314 268,236" fill="none" stroke="#F2B705" stroke-width="3.4" stroke-dasharray="12 7" stroke-linejoin="round"/>
+          <polygon points="400,166 520,236 400,306 280,236" fill="#F2B705" opacity=".10"/>
+          <g font-family="JetBrains Mono, monospace">
+            <rect x="330" y="118" width="140" height="30" rx="15" fill="#F2B705"/>
+            <text x="400" y="139" text-anchor="middle" font-size="15" font-weight="700" fill="#2A1500">peek → 30</text>
+          </g>
+        </g>
+        <g>
+          <polygon points="262,392 400,472 400,276 262,196" fill="url(#wallL)" stroke="#FFD84D" stroke-opacity=".28" stroke-width="1.4"/>
+          <polygon points="538,392 400,472 400,276 538,196" fill="url(#wallR)" stroke="#FFD84D" stroke-opacity=".22" stroke-width="1.4"/>
+          <polyline points="262,196 400,276 538,196" fill="none" stroke="#FFE9A8" stroke-opacity=".8" stroke-width="2"/>
+          <polyline points="262,392 400,472 538,392" fill="none" stroke="#FFE9A8" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <g id="topPtr" style="transition:transform .85s cubic-bezier(.22,1,.36,1), opacity .4s ease" opacity="0">
+          <rect x="592" y="-24" width="118" height="40" rx="20" fill="#F2B705"/>
+          <text x="651" y="3" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="16" fill="#2A1500" id="topPtrText">top → 30</text>
+          <line x1="592" y1="-4" x2="528" y2="-4" stroke="#F2B705" stroke-width="3.4" marker-end="url(#arrGold)"/>
+          <circle cx="592" cy="-4" r="4.5" fill="#FFD84D"/>
+        </g>
+      </svg>
+      </div>
+      </div>
+
+      <!-- ============ GENERATED SCENES (built by script, same drawing language) ============ -->
+      <div class="scene" id="scene-pointer"></div>
+      <div class="scene" id="scene-memory"></div>
+      <div class="scene" id="scene-head"></div>
+      <div class="scene" id="scene-queue"></div>
+      <div class="scene" id="scene-linkedlist"></div>
+      <div class="scene" id="scene-binarysearch"></div>
+      <div class="scene" id="scene-selectionsort"></div>
+
+      <div class="controls">
+        <div class="controls-row">
+          <button class="btn btn-ghost" id="prevBtn" type="button">⏮ <span>Previous</span></button>
+          <button class="btn btn-primary" id="playBtn" type="button">▶ <span>Play</span></button>
+          <button class="btn btn-ghost" id="nextBtn" type="button"><span>Next</span> ⏭</button>
+          <button class="btn btn-ghost" id="resetBtn" type="button">↺ <span>Reset</span></button>
+          <label class="speed"><span>Speed</span>
+            <select id="speedSel" aria-label="Speed">
+              <option value="1700">0.5×</option>
+              <option value="1150" selected>1×</option>
+              <option value="650">2×</option>
+            </select>
+          </label>
+        </div>
+        <ol class="progress" id="progress"></ol>
+        <p class="hint">Use “Next” to walk through it step by step in class, or “Play” for auto-play.</p>
+      </div>
+    </section>
+
+    <!-- ===== SIDE PANEL ===== -->
+    <aside class="card panel" aria-label="Step explanation">
+      <span class="op-label" id="opLabel">—</span>
+      <h2 id="stepTitle">—</h2>
+      <p id="stepDesc">—</p>
+      <div class="rule"></div>
+      <div class="state-grid">
+        <div class="state-box"><span id="sbL1">—</span><strong id="sbV1">—</strong></div>
+        <div class="state-box"><span id="sbL2">—</span><strong id="sbV2">—</strong></div>
+        <div class="state-box"><span id="sbL3">—</span><strong id="sbV3">—</strong></div>
+      </div>
+      <div class="rule"></div>
+      <div class="code-head"><strong>C++ code — current line highlighted</strong><span id="codeFile">main.cpp</span></div>
+      <pre class="code" id="codeBox" aria-label="C++ code"></pre>
+      <div class="tip"><strong id="tipKey">KEY</strong> — <span id="tipText">—</span></div>
+    </aside>
+  </div>
+
+</div>
+
+<script>
+/* ================= Scene builders — same isometric drawing language as the Stack scene ================= */
+function floorSVG(){
+  return '';
+}
+var PAL = {
+  gold:  {top:'#FFD84D', left:'#B97E00', right:'#8A5E00', stroke:'#FFF0B3', ink:'#3A2400', inner:'#B97E00'},
+  red:   {top:'#E86A4E', left:'#A33B2A', right:'#7C2A1E', stroke:'#FFB199', ink:'#FFF3E8', inner:'#7C2A1E'},
+  maroon:{top:'#B03A4E', left:'#8A1A2E', right:'#5E0E1E', stroke:'#E88A9A', ink:'#FFFFFF', inner:'#5E0E1E'},
+  cream: {top:'#FFF3C4', left:'#D9C08A', right:'#B89B5E', stroke:'#FFFBEA', ink:'#4A3400', inner:'#B89B5E'}
+};
+/* Isometric block: top-diamond centre (cx,cy). opts: pal, hw, hh, d, label, labelId, sub, cap, capId, fs */
+function isoBlock(id, cx, cy, o){
+  o = o || {};
+  var p = PAL[o.pal || 'gold'], hw = o.hw || 56, hh = o.hh || 32, d = o.d || 38, fs = o.fs || 27;
+  var s = '<g class="dyn s-off" data-def="s-off" id="' + id + '">';
+  s += '<ellipse cx="' + cx + '" cy="' + (cy + hh + d + 6) + '" rx="' + (hw * .98) + '" ry="11" fill="#000" opacity=".32" filter="url(#soft2)"/>';
+  s += '<polygon points="' + (cx - hw) + ',' + cy + ' ' + cx + ',' + (cy + hh) + ' ' + cx + ',' + (cy + hh + d) + ' ' + (cx - hw) + ',' + (cy + d) + '" fill="' + p.left + '"/>';
+  s += '<polygon points="' + (cx + hw) + ',' + cy + ' ' + cx + ',' + (cy + hh) + ' ' + cx + ',' + (cy + hh + d) + ' ' + (cx + hw) + ',' + (cy + d) + '" fill="' + p.right + '"/>';
+  s += '<polygon class="tf" points="' + cx + ',' + (cy - hh) + ' ' + (cx + hw) + ',' + cy + ' ' + cx + ',' + (cy + hh) + ' ' + (cx - hw) + ',' + cy + '" fill="' + p.top + '" stroke="' + p.stroke + '" stroke-width="1.4"/>';
+  if(o.label !== undefined && o.label !== ''){
+    s += '<text ' + (o.labelId ? 'id="' + o.labelId + '" ' : '') + 'x="' + cx + '" y="' + (cy + 10) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="' + fs + '" fill="' + p.ink + '">' + o.label + '</text>';
+  }
+  s += '</g>';
+  return s;
+}
+function chip(id, x, y, w, text, textId){
+  return '<g class="dyn s-off" data-def="s-off" id="' + id + '">'
+    + '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="34" rx="17" fill="#F2B705"/>'
+    + '<text ' + (textId ? 'id="' + textId + '" ' : '') + 'x="' + (x + w / 2) + '" y="' + (y + 23) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" fill="#2A1500">' + text + '</text></g>';
+}
+function ring(id, cx, cy, hw, hh, label){
+  var s = '<g class="dyn s-off" data-def="s-off" id="' + id + '">'
+    + '<polygon points="' + cx + ',' + (cy - hh) + ' ' + (cx + hw) + ',' + cy + ' ' + cx + ',' + (cy + hh) + ' ' + (cx - hw) + ',' + cy + '" fill="none" stroke="#F2B705" stroke-width="3.4" stroke-dasharray="12 7" stroke-linejoin="round"/>'
+    + '<polygon points="' + cx + ',' + (cy - hh + 8) + ' ' + (cx + hw - 12) + ',' + cy + ' ' + cx + ',' + (cy + hh - 8) + ' ' + (cx - hw + 12) + ',' + cy + '" fill="#F2B705" opacity=".10"/>';
+  if(label){
+    s += '<rect x="' + (cx - 70) + '" y="' + (cy - hh - 42) + '" width="140" height="30" rx="15" fill="#F2B705"/>'
+      + '<text x="' + cx + '" y="' + (cy - hh - 21) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" fill="#2A1500">' + label + '</text>';
+  }
+  s += '</g>';
+  return s;
+}
+function arrow(id, x1, y1, x2, y2, dashed){
+  return '<g class="dyn s-off" data-def="s-off" id="' + id + '"><line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#F2B705" stroke-width="3.2" marker-end="url(#arrGold)"' + (dashed ? ' stroke-dasharray="7 6"' : '') + '/></g>';
+}
+function svgWrap(inner, label){
+  return '<div class="stage-svg-wrap"><svg class="stage" viewBox="0 0 800 560" role="img" aria-label="' + label + '">' + inner + '</svg></div>';
+}
+
+/* ---------- POINTER scene ---------- */
+function buildPointer(){
+  var s = floorSVG();
+  s += '<path id="pt_arrow" class="dyn s-off" data-def="s-off" d="M492,196 C430,150 372,196 330,238" fill="none" stroke="#F2B705" stroke-width="3.4" stroke-dasharray="8 6" marker-end="url(#arrGold)"/>';
+  s += isoBlock('pt_x', 268, 292, {pal:'gold', label:'42', labelId:'pt_xval', sub:'int x', cap:'address 0x100'});
+  s += isoBlock('pt_p', 552, 208, {pal:'maroon', hw:64, hh:36, label:'0x100', fs:22, sub:'int* p', cap:'', capId:'pt_pcap'});
+  s += ring('pt_ring', 268, 292, 84, 52, '*p → 42');
+  document.getElementById('scene-pointer').innerHTML = svgWrap(s, 'Pointer variable pointing to integer variable x in memory');
+}
+/* ---------- MEMORY scene ---------- */
+function buildMemory(){
+  var s = floorSVG();
+  var vals = ['5','9','13','21'], xs = [200,333,466,599], addr = ['0x200','0x204','0x208','0x20C'];
+  for(var i = 0; i < 4; i++){
+    s += isoBlock('mm_c' + i, xs[i], 288, {pal: i % 2 ? 'red' : 'gold', hw:58, label:vals[i], sub:'a[' + i + ']', cap:'&a[' + i + '] = ' + addr[i]});
+  }
+  s += '<g id="mm_ptr" class="dyn s-off" data-def="s-off">'
+     + '<rect x="152" y="118" width="96" height="34" rx="17" fill="#F2B705"/>'
+     + '<text id="mm_ptrTxt" x="200" y="141" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" fill="#2A1500">p → a[0]</text>'
+     + '<line x1="200" y1="152" x2="200" y2="212" stroke="#F2B705" stroke-width="3.2" marker-end="url(#arrGold)"/></g>';
+  s += ring('mm_ring', 466, 288, 86, 54, '*(p+2) = 13');
+  document.getElementById('scene-memory').innerHTML = svgWrap(s, 'Array of four integers in contiguous memory cells with addresses');
+}
+/* ---------- HEAD scene ---------- */
+function buildHead(){
+  var s = floorSVG();
+  s += isoBlock('hd_head', 138, 282, {pal:'cream', hw:46, hh:27, d:30, label:'', sub:'head'});
+  s += arrow('hd_a1', 192, 282, 272, 282);
+  s += arrow('hd_a1b', 192, 268, 428, 268);
+  s += arrow('hd_a2', 386, 282, 442, 282);
+  s += arrow('hd_a3', 548, 282, 604, 282);
+  s += isoBlock('hd_n1', 330, 282, {pal:'gold', hw:52, label:'10', sub:'data', cap:'node 1'});
+  s += isoBlock('hd_n2', 494, 282, {pal:'red', hw:52, label:'20', sub:'data', cap:'node 2'});
+  s += isoBlock('hd_n3', 656, 282, {pal:'maroon', hw:52, label:'30', sub:'data', cap:'node 3'});
+  s += '<g id="hd_null" class="dyn s-off" data-def="s-off"><rect x="-52" y="266" width="104" height="32" rx="9" fill="none" stroke="#FFD84D" stroke-width="1.6" stroke-dasharray="6 5"/><text x="0" y="288" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" fill="#FFD84D">nullptr</text></g>';
+  s += ring('hd_ring', 330, 282, 80, 50, '');
+  document.getElementById('scene-head').innerHTML = svgWrap(s, 'Head pointer pointing to the first node of a linked list');
+}
+/* ---------- QUEUE scene ---------- */
+function buildQueue(){
+  var s = floorSVG();
+  /* glass trough */
+  s += '<g>'
+     + '<polygon points="118,232 682,232 682,300 118,300" fill="url(#wallL)" stroke="#FFD84D" stroke-opacity=".30" stroke-width="1.4"/>'
+     + '<polygon points="118,300 682,300 682,372 118,372" fill="url(#wallR)" stroke="#FFD84D" stroke-opacity=".22" stroke-width="1.4"/>'
+     + '<polyline points="118,232 682,232" stroke="#FFE9A8" stroke-opacity=".8" stroke-width="2"/>'
+     + '<polyline points="118,372 682,372" stroke="#FFE9A8" stroke-width="2.2"/>'
+     + '</g>';
+  s += isoBlock('qu_b10', 232, 268, {pal:'gold', hw:50, hh:29, label:'10', sub:'q[0]'});
+  s += isoBlock('qu_b20', 382, 268, {pal:'red', hw:50, hh:29, label:'20', sub:'q[1]'});
+  s += isoBlock('qu_b30', 532, 268, {pal:'maroon', hw:50, hh:29, label:'30', sub:'q[2]'});
+  s += chip('qu_front', 178, 168, 108, 'front → 10', 'qu_frontTxt');
+  s += chip('qu_rear', 478, 402, 108, 'rear → 30', 'qu_rearTxt');
+  s += '<line id="qu_frontLine" class="dyn s-off" data-def="s-off" x1="232" y1="202" x2="232" y2="228" stroke="#F2B705" stroke-width="3" marker-end="url(#arrGold)"/>';
+  s += '<line id="qu_rearLine" class="dyn s-off" data-def="s-off" x1="532" y1="368" x2="532" y2="398" stroke="#F2B705" stroke-width="3" marker-end="url(#arrGold)"/>';
+  s += ring('qu_ring', 232, 268, 78, 48, 'front → 10');
+  document.getElementById('scene-queue').innerHTML = svgWrap(s, 'Queue channel with front and rear pointers, FIFO order');
+}
+/* ---------- LINKED LIST scene ---------- */
+function buildLinked(){
+  var s = floorSVG();
+  var xs = [185, 345, 505, 665];
+  s += chip('ll_head', 36, 128, 108, 'head', '');
+  s += '<path id="ll_ah" class="dyn s-off" data-def="s-off" d="M96,162 C110,220 140,240 168,252" fill="none" stroke="#F2B705" stroke-width="3.2" marker-end="url(#arrGold)"/>';
+  s += arrow('ll_as0', 233, 282, 293, 282);
+  s += arrow('ll_as1', 393, 282, 453, 282);
+  s += arrow('ll_as2', 553, 282, 613, 282);
+  s += isoBlock('ll_n10', xs[0], 282, {pal:'gold', hw:44, hh:26, d:32, label:'10', fs:23, sub:'data'});
+  s += isoBlock('ll_n15', xs[1], 282, {pal:'cream', hw:44, hh:26, d:32, label:'15', fs:23, sub:'data'});
+  s += isoBlock('ll_n20', xs[1], 282, {pal:'red', hw:44, hh:26, d:32, label:'20', fs:23, sub:'data'});
+  s += isoBlock('ll_n30', xs[2], 282, {pal:'maroon', hw:44, hh:26, d:32, label:'30', fs:23, sub:'data'});
+  s += '<g id="ll_null" class="dyn s-off" data-def="s-off"><rect x="-50" y="266" width="100" height="32" rx="9" fill="none" stroke="#FFD84D" stroke-width="1.6" stroke-dasharray="6 5"/><text x="0" y="288" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" fill="#FFD84D">nullptr</text></g>';
+  s += ring('ll_ring', 185, 282, 72, 44, '');
+  s += '<text id="ll_tempTxt" class="dyn s-off" data-def="s-off" x="185" y="196" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" fill="#FFD84D">temp</text>';
+  document.getElementById('scene-linkedlist').innerHTML = svgWrap(s, 'Singly linked list nodes connected by next pointers');
+}
+/* ---------- BINARY SEARCH scene ---------- */
+function buildBinary(){
+  var s = floorSVG();
+  var vals = ['3','8','15','21','27','34','42'];
+  for(var i = 0; i < 7; i++){
+    s += isoBlock('bs_c' + i, 125 + i * 90, 296, {pal: i === 3 ? 'maroon' : (i % 2 ? 'red' : 'gold'), hw:40, hh:24, d:30, label:vals[i], fs:21, sub:'[' + i + ']'});
+  }
+  s += chip('bs_target', 322, 96, 156, 'target = 8', '');
+  s += chip('bs_lo', 71, 402, 108, 'lo = 0', 'bs_loTxt');
+  s += chip('bs_hi', 611, 176, 108, 'hi = 6', 'bs_hiTxt');
+  s += '<g id="bs_mid" class="dyn s-off" data-def="s-off"><rect x="-62" y="0" width="124" height="32" rx="16" fill="#F2B705"/><text id="bs_midTxt" x="0" y="21" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="14.5" fill="#2A1500">mid = 3</text></g>';
+  s += ring('bs_ring', 125, 296, 66, 42, '');
+  document.getElementById('scene-binarysearch').innerHTML = svgWrap(s, 'Binary search over a sorted array with lo, mid and hi markers');
+}
+/* ---------- SELECTION SORT scene ---------- */
+function isoColumn(id, cx, v){
+  var topY = Math.round(318 - v * 3.4), baseY = 396, hw = 50, hh = 26;
+  var pals = {c29:'red', c10:'gold', c14:'cream', c37:'maroon', c13:'gold'};
+  var p = PAL[pals[id.replace('ss_','')] || 'gold'];
+  var s = '<g class="dyn s-off" data-def="s-off" id="' + id + '">';
+  s += '<ellipse cx="' + cx + '" cy="' + (baseY + 8) + '" rx="' + (hw + 4) + '" ry="10" fill="#000" opacity=".3" filter="url(#soft2)"/>';
+  s += '<polygon class="lf" points="' + (cx - hw) + ',' + topY + ' ' + cx + ',' + (topY + hh) + ' ' + cx + ',' + baseY + ' ' + (cx - hw) + ',' + (baseY - hh) + '" fill="' + p.left + '"/>';
+  s += '<polygon class="rf" points="' + (cx + hw) + ',' + topY + ' ' + cx + ',' + (topY + hh) + ' ' + cx + ',' + baseY + ' ' + (cx + hw) + ',' + (baseY - hh) + '" fill="' + p.right + '"/>';
+  s += '<polygon class="tf" points="' + cx + ',' + (topY - hh) + ' ' + (cx + hw) + ',' + topY + ' ' + cx + ',' + (topY + hh) + ' ' + (cx - hw) + ',' + topY + '" fill="' + p.top + '" stroke="' + p.stroke + '" stroke-width="1.4"/>';
+  s += '<text x="' + cx + '" y="' + Math.round((topY + baseY) / 2 + 8) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="24" fill="#FFF6E8">' + v + '</text>';
+  s += '</g>';
+  return s;
+}
+function buildSelection(){
+  var s = floorSVG();
+  var cols = [['ss_c29',170,29],['ss_c10',290,10],['ss_c14',410,14],['ss_c37',530,37],['ss_c13',650,13]];
+  for(var i = 0; i < cols.length; i++) s += isoColumn(cols[i][0], cols[i][1], cols[i][2]);
+  for(var j = 0; j < 5; j++){
+    s += '<text x="' + (170 + j * 120) + '" y="440" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#D9BBA6">[' + j + ']</text>';
+  }
+  s += '<g id="ss_ring" class="dyn s-off" data-def="s-off"><ellipse cx="170" cy="404" rx="72" ry="17" fill="none" stroke="#F2B705" stroke-width="3.2" stroke-dasharray="11 7"/><rect x="106" y="98" width="128" height="32" rx="16" fill="#F2B705"/><text id="ss_ringTxt" x="170" y="119" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="14.5" fill="#2A1500">min = 10</text></g>';
+  document.getElementById('scene-selectionsort').innerHTML = svgWrap(s, 'Selection sort columns with the minimum highlighted each pass');
+}
+function buildScenes(){
+  buildPointer(); buildMemory(); buildHead(); buildQueue(); buildLinked(); buildBinary(); buildSelection();
+}
+</script>
+
+<script>
+/* ================= Lessons data ================= */
+var ORDER = ['pointer','memory','head','stack','queue','linkedlist','binarysearch','selectionsort'];
+var LESSONS = {
+
+pointer: {
+  name:{ar:'المؤشرات', en:'Pointers'}, enName:'Pointer',
+  sub:{ar:'المؤشر متغير بيخزّن عنوان في الذاكرة — مش القيمة نفسها.', en:'A pointer is a variable that stores a memory address — not the value itself.'},
+  stage:{ar:'مسرح الأنيميشن — متغير ومؤشر يشير إليه', en:'Animation stage — a variable and a pointer to it'},
+  codefile:'pointer.cpp',
+  sblabels:{ar:['قيمة x','قيمة p','قيمة *p'], en:['Value of x','Value of p','Value of *p']},
+  tip:{key:'& vs *', ar:'علامة & بتجيب عنوان المتغير، والنجمة * بتوصل للقيمة اللي عند العنوان ده.', en:'& gives the address of a variable, while * reaches the value stored at that address.'},
+  texts:{ ar:{pt_note:'p بيخزّن عنوان x — مش قيمته'}, en:{pt_note:'p stores the address of x — not its value'} },
+  code:['#include <bits/stdc++.h>','using namespace std;','int main() {','  int x = 42;       // variable x','  int* p = &x;      // p = address of x','  cout << *p;       // prints 42','  *p = 7;           // x is now 7','  cout << x;        // prints 7','  return 0;','}'],
+  prog:{ar:['البداية','int x','p = &x','قراءة *p','تعديل *p','النهاية'], en:['Start','int x','p = &x','Read *p','Write *p','Final']},
+  steps:[
+    {op:'main() — start', line:2, sb:['—','—','—'], badges:['&x = —','p = —'], els:{},
+     ar:{t:'البداية: لسه مفيش متغيرات', d:'الذاكرة قدامنا فاضية. أول خطوة هنعمل متغير عادي، وبعدها مؤشر يشاور عليه — وركّز على الفرق بين القيمة والعنوان طول الدرس.'},
+     en:{t:'Start: no variables yet', d:'Memory is empty in front of us. First we create a plain variable, then a pointer to it — keep your eye on the difference between a value and an address throughout.'}},
+    {op:'int x = 42;', line:3, sb:['42','—','—'], badges:['&x = 0x100','p = —'], els:{pt_x:'on'},
+     ar:{t:'متغير عادي: x = 42', d:'المتغير x اتحجز له مكان في الذاكرة عند العنوان 0x100 واتخزّن جواه الرقم 42. الاسم x مجرد لافتة على المكان ده.'},
+     en:{t:'A plain variable: x = 42', d:'Variable x got a place in memory at address 0x100 and the number 42 was stored inside it. The name x is just a label on that place.'}},
+    {op:'int* p = &x;', line:4, sb:['42','0x100','—'], badges:['&x = 0x100','p = 0x100'], els:{pt_x:'on',pt_p:'on',pt_arrow:'on',pt_note:'on'},
+     ar:{t:'المؤشر p بيخزّن عنوان x', d:'عملنا مؤشر p وحطينا فيه &x — يعني عنوان x نفسه (0x100) مش قيمته. السهم المتقطع هو العلاقة: p «يشاور» على x من غير ما ينسخ قيمته.'},
+     en:{t:'Pointer p stores the address of x', d:'We created pointer p and put &x in it — the address of x itself (0x100), not its value. The dashed arrow is the relationship: p "points" to x without copying its value.'}},
+    {op:'cout << *p;  // 42', line:5, sb:['42','0x100','42'], badges:['p = 0x100','*p = 42'], els:{pt_x:'on',pt_p:'on',pt_arrow:'on',pt_ring:'on'}, cls:{pt_ring:'ring-on'},
+     ar:{t:'النجمة *p: الوصول للقيمة', d:'لما نكتب *p إحنا بنقول: روح للعنوان اللي في p وهات القيمة اللي هناك. العنوان 0x100 فيه 42، فالناتج 42 — من غير ما نلمس اسم x أصلًا.'},
+     en:{t:'*p: reaching the value', d:'Writing *p means: go to the address stored in p and fetch the value there. Address 0x100 holds 42, so the result is 42 — without ever touching the name x.'}},
+    {op:'*p = 7;', line:6, sb:['7','0x100','7'], badges:['p = 0x100','x = 7 now'], els:{pt_x:'on',pt_p:'on',pt_arrow:'on',pt_ring:'on'}, cls:{pt_ring:'ring-on'}, txt:{pt_xval:'7'},
+     ar:{t:'التعديل من خلال المؤشر', d:'كتبنا *p = 7 فاتغيّرت القيمة عند العنوان 0x100 — وبما إن ده مكان x نفسه، بقت x = 7 كمان. المؤشر بيعدّل الأصل مش نسخة منه.'},
+     en:{t:'Modifying through the pointer', d:'We wrote *p = 7, so the value at address 0x100 changed — and since that is exactly where x lives, x became 7 too. A pointer edits the original, not a copy.'}},
+    {op:'cout << x;  // 7', line:7, sb:['7','0x100','7'], badges:['&x = 0x100','p = 0x100'], els:{pt_x:'on',pt_p:'on',pt_arrow:'on',pt_note:'on'}, txt:{pt_xval:'7'},
+     ar:{t:'الخلاصة: قيمة وعنوان', d:'x قيمته 7 وعنوانه 0x100، و p قيمته 0x100 وبيشاور على x. لو فهمت الفرق بين «القيمة» و«العنوان» يبقى أساس كل هياكل البيانات الجاية بقى سهل.'},
+     en:{t:'Recap: value vs address', d:'x holds the value 7 at address 0x100, and p holds 0x100 and points to x. Once the value/address difference clicks, every data structure that follows gets easier.'}}
+  ]
+},
+
+memory: {
+  name:{ar:'الذاكرة والمصفوفات', en:'Memory & Arrays'}, enName:'Memory',
+  sub:{ar:'عناصر المصفوفة جيران في الذاكرة — وكل خطوة عنوان بتساوي حجم النوع.', en:'Array elements are neighbours in memory — each address step equals the size of the type.'},
+  stage:{ar:'مسرح الأنيميشن — خلايا ذاكرة متجاورة', en:'Animation stage — contiguous memory cells'},
+  codefile:'memory.cpp',
+  sblabels:{ar:['العنوان الأساسي','حجم int','القيمة المقروءة'], en:['Base address','sizeof(int)','Value read']},
+  tip:{key:'p + 1', ar:'المؤشر لما يزيد 1 بيتحرك sizeof النوع بايت — مع int يعني 4 بايت، مش بايت واحد.', en:'Adding 1 to a pointer moves it by sizeof the type — with int that is 4 bytes, not 1.'},
+  texts:{ ar:{mm_stepNote:'كل خلية int بتاخد 4 bytes — العناوين بتزيد 4 كل مرة'}, en:{mm_stepNote:'Each int cell takes 4 bytes — addresses grow by 4'} },
+  code:['#include <bits/stdc++.h>','using namespace std;','int main() {','  int a[4] = {5, 9, 13, 21};','  // &a[1] = &a[0] + 4 bytes','  int* p = a;        // 0x200','  cout << *(p + 1);  // 9','  cout << *(p + 2);  // 13','  return 0;','}'],
+  prog:{ar:['البداية','حجز المصفوفة','العناوين +4','p = a','p + 1','*(p + 2)','النهاية'], en:['Start','Allocate','Addresses +4','p = a','p + 1','*(p + 2)','Final']},
+  steps:[
+    {op:'main() — start', line:2, sb:['—','4 bytes','—'], badges:['base = —','step = +4 bytes'], els:{},
+     ar:{t:'البداية: ذاكرة فاضية', d:'قبل ما نعلن أي مصفوفة، مفيش خلايا محجوزة. شوف إزاي الحجز بيحصل مرة واحدة وبشكل متجاور.'},
+     en:{t:'Start: empty memory', d:'Before declaring any array, no cells are reserved. Watch how the reservation happens all at once, side by side.'}},
+    {op:'int a[4] = {5,9,13,21};', line:3, sb:['0x200','4 bytes','—'], badges:['base = 0x200','step = +4 bytes'], els:{mm_c0:'on',mm_c1:'on',mm_c2:'on',mm_c3:'on'},
+     ar:{t:'المصفوفة: 4 خلايا جيران', d:'المصفوفة a حجزت 4 خلايا ورا بعض على طول: 5 و9 و13 و21. التجاور ده هو سر سرعة الوصول لأي عنصر بالفهرس.'},
+     en:{t:'The array: 4 neighbouring cells', d:'Array a reserved 4 cells in a row: 5, 9, 13 and 21. This contiguity is exactly why index access is so fast.'}},
+    {op:'&a[i+1] = &a[i] + 4', line:4, sb:['0x200','4 bytes','—'], badges:['&a[0] = 0x200','&a[3] = 0x20C'], els:{mm_c0:'on',mm_c1:'on',mm_c2:'on',mm_c3:'on',mm_step:'on'},
+     ar:{t:'العناوين بتزيد 4 كل مرة', d:'لأن كل int بياخد 4 bytes، العناوين طلعت 0x200 ثم 0x204 ثم 0x208 ثم 0x20C. العنوان = الأساس + الفهرس × حجم النوع.'},
+     en:{t:'Addresses grow by 4 each time', d:'Because each int takes 4 bytes, the addresses came out 0x200, 0x204, 0x208, 0x20C. Address = base + index × size of type.'}},
+    {op:'int* p = a;', line:5, sb:['0x200','4 bytes','5'], badges:['p = 0x200','*p = 5'], els:{mm_c0:'on',mm_c1:'on',mm_c2:'on',mm_c3:'on',mm_ptr:'on'}, txt:{mm_ptrTxt:'p → a[0]'},
+     ar:{t:'اسم المصفوفة = عنوان أول عنصر', d:'المؤشر p خد قيمة a، واسم المصفوفة لوحده بيديك عنوان أول عنصر: 0x200. فبقى *p = 5 هي قيمة a[0].'},
+     en:{t:'The array name = address of element 0', d:'Pointer p took the value of a, and the array name alone gives the address of its first element: 0x200. So *p = 5, the value of a[0].'}},
+    {op:'cout << *(p + 1);  // 9', line:6, sb:['0x200','4 bytes','9'], badges:['p + 1 = 0x204','*(p+1) = 9'], els:{mm_c0:'on',mm_c1:'on',mm_c2:'on',mm_c3:'on',mm_ptr:'on'}, tf:{mm_ptr:'translateX(133px)'}, txt:{mm_ptrTxt:'p+1 → a[1]'},
+     ar:{t:'p + 1: عنوان جديد بعد 4 بايت', d:'التعبير p + 1 ما غيّرش p نفسه — هو حساب عنوان جديد: 0x204. والنجمة جابت القيمة اللي هناك: 9. كده بتتمشى على المصفوفة بالمؤشرات.'},
+     en:{t:'p + 1: a new address, 4 bytes ahead', d:'The expression p + 1 did not change p itself — it computes a new address: 0x204. The star fetches the value there: 9. That is how you walk an array with pointers.'}},
+    {op:'cout << *(p + 2);  // 13', line:7, sb:['0x200','4 bytes','13'], badges:['p + 2 = 0x208','*(p+2) = 13'], els:{mm_c0:'on',mm_c1:'on',mm_c2:'on',mm_c3:'on',mm_ptr:'on',mm_ring:'on'}, tf:{mm_ptr:'translateX(266px)'}, cls:{mm_ring:'ring-on'}, txt:{mm_ptrTxt:'p+2 → a[2]'},
+     ar:{t:'*(p + 2): القفزة خليتين', d:'p + 2 = 0x208 لأن كل خطوة بـ 4 بايت، والقيمة هناك 13. لاحظ إن a[2] و *(p+2) و *(a+2) تلات طرق لنفس الخلية.'},
+     en:{t:'*(p + 2): jumping two cells', d:'p + 2 = 0x208 because each step is 4 bytes, and the value there is 13. Note that a[2], *(p+2) and *(a+2) are three spellings of the same cell.'}},
+    {op:'p is still 0x200', line:5, sb:['0x200','4 bytes','13'], badges:['p = 0x200','unchanged'], els:{mm_c0:'on',mm_c1:'on',mm_c2:'on',mm_c3:'on',mm_ptr:'on'}, txt:{mm_ptrTxt:'p → a[0]'},
+     ar:{t:'الخلاصة: p نفسه ما اتحركش', d:'كل اللي فات كان حسابات عناوين مؤقتة؛ p لسه عند 0x200. ودي نفس فكرة a[i] بالظبط: الأساس + i × الحجم.'},
+     en:{t:'Recap: p itself never moved', d:'Everything before was temporary address arithmetic; p is still at 0x200. And that is exactly what a[i] means: base + i × size.'}}
+  ]
+},
+
+head: {
+  name:{ar:'مؤشر الرأس Head', en:'The Head Pointer'}, enName:'Head',
+  sub:{ar:'الـ head مؤشر صغير برّه اللستة — هو الباب الوحيد اللي بندخل منه لأي نود.', en:'The head is a small pointer outside the list — the only door to every node.'},
+  stage:{ar:'مسرح الأنيميشن — مؤشر head وأول نود', en:'Animation stage — the head pointer and the first node'},
+  codefile:'head.cpp',
+  sblabels:{ar:['head يشير إلى','عدد النودز','temp عند'], en:['head points to','Nodes','temp at']},
+  tip:{key:'head', ar:'الـ head مش نود ومش بيخزّن داتا — هو مؤشر بس. لو ضاع، ضاعت اللستة كلها.', en:'The head is not a node and stores no data — it is just a pointer. Lose it, and the whole list is gone.'},
+  code:['#include <bits/stdc++.h>','using namespace std;','struct Node { int data; Node* next; };','int main() {','  Node* head = nullptr;','  head = new Node{10, nullptr};','  append(head, 20);','  append(head, 30);','  // traverse: temp = head ...','  head = head->next;  // delete front','  return 0;','}'],
+  prog:{ar:['head = null','أول نود','append 20','append 30','traverse','حذف من الأمام','النهاية'], en:['head = null','First node','append 20','append 30','traverse','Delete front','Final']},
+  steps:[
+    {op:'Node* head = nullptr;', line:4, sb:['nullptr','0','—'], badges:['head = nullptr','nodes = 0'], els:{hd_head:'on',hd_null:'on'}, tf:{hd_null:'translate(246px,0px)'},
+     ar:{t:'البداية: head = nullptr', d:'اللستة فاضية، فالمؤشر head قيمته nullptr — يعني «مش بيشاور على حاجة». وده كل اللي عندنا لحد ما أول نود تتعمل.'},
+     en:{t:'Start: head = nullptr', d:'The list is empty, so head holds nullptr — "pointing at nothing". That is all we have until the first node is created.'}},
+    {op:'head = new Node{10};', line:5, sb:['node 1','1','—'], badges:['head → node 1','nodes = 1'], els:{hd_head:'on',hd_headVal:'on',hd_n1:'on',hd_a1:'on',hd_null:'on'}, tf:{hd_null:'translate(436px,0px)'}, txt:{hd_headVal:'head → node 1'},
+     ar:{t:'أول نود: head بيشاور عليها', d:'اتعملت نود فيها 10 و next بتاعها nullptr، و head اتحط فيه عنوانها. من اللحظة دي اللستة «موجودة» وطولها 1.'},
+     en:{t:'First node: head points to it', d:'A node holding 10 with next = nullptr was created, and head received its address. From this moment the list "exists" with length 1.'}},
+    {op:'append(head, 20);', line:6, sb:['node 1','2','—'], badges:['head → node 1','nodes = 2'], els:{hd_head:'on',hd_headVal:'on',hd_n1:'on',hd_n2:'on',hd_a1:'on',hd_a2:'on',hd_null:'on'}, tf:{hd_null:'translate(600px,0px)'}, txt:{hd_headVal:'head → node 1'},
+     ar:{t:'إضافة 20: head ما اتغيرش', d:'النود الجديدة اتعلقت في آخر اللستة عن طريق next بتاعة النود الأولى. الـ head لسه بيشاور على نفس النود الأولى — دوره يفضل ثابت.'},
+     en:{t:'Appending 20: head did not change', d:'The new node was attached at the end through the first node\u2019s next. Head still points to the same first node — its job stays fixed.'}},
+    {op:'append(head, 30);', line:7, sb:['node 1','3','—'], badges:['head → node 1','nodes = 3'], els:{hd_head:'on',hd_headVal:'on',hd_n1:'on',hd_n2:'on',hd_n3:'on',hd_a1:'on',hd_a2:'on',hd_a3:'on',hd_null:'on'}, tf:{hd_null:'translate(748px,0px)'}, txt:{hd_headVal:'head → node 1'},
+     ar:{t:'إضافة 30: السلسلة طالت', d:'بقت اللستة 10 ← 20 ← 30 وبتنتهي بـ nullptr. الوصول لأي نود بيبدأ دايمًا من head ويمشي على روابط next واحدة واحدة.'},
+     en:{t:'Appending 30: the chain grows', d:'The list is now 10 → 20 → 30 and ends with nullptr. Reaching any node always starts at head and follows next links one by one.'}},
+    {op:'temp = temp->next;', line:8, sb:['node 1','3','20'], badges:['temp → node 2','head unchanged'], els:{hd_head:'on',hd_headVal:'on',hd_n1:'on',hd_n2:'on',hd_n3:'on',hd_a1:'on',hd_a2:'on',hd_a3:'on',hd_null:'on',hd_ring:'on'}, tf:{hd_null:'translate(748px,0px)',hd_ring:'translateX(164px)'}, cls:{hd_ring:'ring-on'}, txt:{hd_headVal:'head → node 1'},
+     ar:{t:'اللفّ بـ temp: head ما بيتحركش', d:'عشان نلف على اللستة بنستخدم مؤشر مساعد temp يبدأ من head ويمشي. لو حرّكنا head نفسه كنا ضيّعنا بداية اللستة للأبد — دي غلطة كلاسيكية.'},
+     en:{t:'Traversing with temp: head stays put', d:'To walk the list we use a helper pointer temp that starts at head and moves. Moving head itself would lose the start of the list forever — a classic bug.'}},
+    {op:'head = head->next;', line:9, sb:['node 2','2','20'], badges:['head → node 2','nodes = 2'], els:{hd_head:'on',hd_headVal:'on',hd_n1:'s-outL',hd_n2:'on',hd_n3:'on',hd_a1b:'on',hd_a2:'on',hd_a3:'on',hd_null:'on'}, tf:{hd_null:'translate(748px,0px)'}, txt:{hd_headVal:'head → node 2'},
+     ar:{t:'حذف من الأمام: head بيتنقل', d:'الحذف من الأمام عملية واحدة: head = head->next. النود القديمة خرجت من السلسلة، واللستة بقت تبدأ من 20. لاحظ السهم الجديد من head للنود التانية.'},
+     en:{t:'Delete front: head moves', d:'Deleting from the front is a single step: head = head->next. The old node left the chain and the list now starts at 20. Notice the new arrow from head to the second node.'}},
+    {op:'list: 20 → 30', line:9, sb:['node 2','2','20'], badges:['head → node 2','nodes = 2'], els:{hd_head:'on',hd_headVal:'on',hd_n1:'s-gone',hd_n2:'on',hd_n3:'on',hd_a1b:'on',hd_a2:'on',hd_a3:'on',hd_null:'on'}, tf:{hd_null:'translate(748px,0px)'}, txt:{hd_headVal:'head → node 2'},
+     ar:{t:'الخلاصة: head هو الباب', d:'اللستة النهائية 20 ← 30 و head بيشاور على أولها. كل عمليات اللستة — إضافة وحذف وبحث — بتبدأ من المؤشر الصغير ده.'},
+     en:{t:'Recap: head is the door', d:'The final list is 20 → 30 with head pointing at its start. Every list operation — insert, delete, search — begins from this one small pointer.'}}
+  ]
+},
+
+stack: {
+  custom:true,
+  name:{ar:'المكدّس', en:'The Stack'}, enName:'Stack',
+  sub:{ar:'أنيميشن خطوة بخطوة لعمليات Push و Peek و Pop — آخر عنصر يدخل هو أول عنصر يخرج.', en:'Step-by-step animation of Push, Peek and Pop — last in, first out.'},
+  stage:{ar:'مسرح الأنيميشن — حاوية المكدّس الزجاجية', en:'Animation stage — the glass stack container'},
+  codefile:'stack.cpp',
+  sblabels:{ar:['الحجم size','مؤشر top','قيمة القمة'], en:['Size','Top index','Top value']},
+  tip:{key:'LIFO', ar:'آخر عنصر يدخل هو أول عنصر يخرج، زي رصة أطباق فوق بعض.', en:'Last In, First Out — like a pile of plates: the last one placed is the first one taken.'},
+  code:['#include <bits/stdc++.h>','using namespace std;','int main() {','  vector<int> st;    // empty','  st.push_back(10);  // push(10)','  st.push_back(20);  // push(20)','  st.push_back(30);  // push(30)','  cout << st.back(); // peek: 30','  st.pop_back();     // pop: 30','  cout << st.back(); // top: 20','  return 0;','}'],
+  prog:{ar:['البداية','push 10','push 20','push 30','peek','pop','النهاية'], en:['Start','push 10','push 20','push 30','peek','pop','Final']},
+  steps:[
+    {op:'stack() — init', line:3, sb:['0','-1','—'], badges:['size = 0','top = -1'], blocks:{}, peek:false, guide:false, ptrY:null,
+     ar:{t:'البداية: مكدّس فارغ', d:'الحاوية الزجاجية فاضية تمامًا. مؤشر القمة top = -1 لأنه مفيش أي عنصر، والحجم size = 0. كل العمليات الجاية هتتبني فوق الحالة دي.'},
+     en:{t:'Start: an empty stack', d:'The glass container is completely empty. The top index is -1 because there is no element yet, and size = 0. Everything that follows builds on this state.'}},
+    {op:'push(10)', line:4, sb:['1','0','10'], badges:['size = 1','top = 0'], blocks:{blk10:'shown'}, peek:false, guide:true, ptrY:340,
+     ar:{t:'push(10) — أول طبق ينزل', d:'العنصر 10 بينزل من فوق وبيستقر في القاع عند الفهرس 0. هو أول عنصر دخل، فهيبقى آخر عنصر يخرج. دلوقتي top = 0 و size = 1.'},
+     en:{t:'push(10) — the first plate lands', d:'Element 10 drops in from above and settles at the bottom, index 0. It entered first, so it will leave last. Now top = 0 and size = 1.'}},
+    {op:'push(20)', line:5, sb:['2','1','20'], badges:['size = 2','top = 1'], blocks:{blk10:'shown', blk20:'shown'}, peek:false, guide:true, ptrY:288,
+     ar:{t:'push(20) — فوق الـ 10 على طول', d:'العنصر 20 بينزل فوق 10 مباشرة عند الفهرس 1. لاحظ: مفيش إدخال في النص — المكدّس بيكبر من القمة بس. دلوقتي top = 1 و size = 2.'},
+     en:{t:'push(20) — straight on top of 10', d:'Element 20 drops directly on top of 10 at index 1. Notice: there is no inserting in the middle — a stack only grows at the top. Now top = 1 and size = 2.'}},
+    {op:'push(30)', line:6, sb:['3','2','30'], badges:['size = 3','top = 2'], blocks:{blk10:'shown', blk20:'shown', blk30:'shown'}, peek:false, guide:true, ptrY:236,
+     ar:{t:'push(30) — القمة الجديدة', d:'العنصر 30 بينزل فوق الكل عند الفهرس 2 وبيبقى هو القمة الجديدة. سهم top اتحرك لفوق معاه. دلوقتي top = 2 و size = 3 والمكدّس ممتلئ في مثالنا.'},
+     en:{t:'push(30) — the new top', d:'Element 30 drops on top of everything at index 2 and becomes the new top. The top arrow moved up with it. Now top = 2, size = 3, and our example stack is full.'}},
+    {op:'peek() → 30', line:7, sb:['3','2','30'], badges:['size = 3','top = 2'], blocks:{blk10:'shown', blk20:'shown', blk30:'shown'}, peek:true, guide:false, ptrY:236,
+     ar:{t:'peek() — نبص على القمة من غير ما نشيلها', d:'عملية peek بتقرأ قيمة القمة (30) وترجعها، لكن العنصر بيفضل مكانه — الحلقة الذهبية حوالين الـ 30 بس بتلفت نظرك ليه. الحجم والقمة ما اتغيروش.'},
+     en:{t:'peek() — look at the top without removing it', d:'peek reads the top value (30) and returns it, but the element stays exactly where it is — the gold ring only draws your eye to it. Size and top are unchanged.'}},
+    {op:'pop() → 30', line:8, sb:['2','1','20'], badges:['size = 2','top = 1'], blocks:{blk10:'shown', blk20:'shown', blk30:'popped'}, peek:false, guide:false, ptrY:288,
+     ar:{t:'pop() — القمة هي اللي بتتشال', d:'عملية pop بتشيل عنصر القمة فقط (30) وبترفعه برّه الحاوية. ما نقدرش نشيل 10 أو 20 قبلها — دي قاعدة LIFO. دلوقتي القمة بقت 20 و size = 2.'},
+     en:{t:'pop() — only the top comes off', d:'pop removes only the top element (30) and lifts it out of the container. We cannot remove 10 or 20 before it — that is the LIFO rule. Now the top is 20 and size = 2.'}},
+    {op:'top → 20', line:9, sb:['2','1','20'], badges:['size = 2','top = 1'], blocks:{blk10:'shown', blk20:'shown', blk30:'gone'}, peek:false, guide:false, ptrY:288,
+     ar:{t:'الحالة النهائية: [10, 20] والقمة 20', d:'بعد الـ pop اختفى الـ 30 تمامًا، والمكدّس بقى عنصرين: 10 في القاع و20 في القمة. لو عملنا pop تاني هيخرج 20، وبعده 10 — بنفس ترتيب الدخول بالعكس.'},
+     en:{t:'Final state: [10, 20], top is 20', d:'After the pop, 30 is gone completely and the stack holds two elements: 10 at the bottom and 20 on top. Another pop would take 20, then 10 — exactly reverse order of entry.'}}
+  ]
+}
+};
+</script>
+
+<script>
+/* ================= Remaining lessons ================= */
+LESSONS.queue = {
+  name:{ar:'الطابور', en:'The Queue'}, enName:'Queue',
+  sub:{ar:'الإضافة من المؤخرة والحذف من الواجهة — أول عنصر يدخل هو أول عنصر يخرج.', en:'Insert at the rear, remove from the front — first in, first out.'},
+  stage:{ar:'مسرح الأنيميشن — قناة الطابور الزجاجية', en:'Animation stage — the glass queue channel'},
+  codefile:'queue.cpp',
+  sblabels:{ar:['الحجم size','الواجهة front','المؤخرة rear'], en:['Size','Front','Rear']},
+  tip:{key:'FIFO', ar:'أول عنصر يدخل هو أول عنصر يخرج، زي طابور الكاشير: اللي وصل الأول بيتمشى الأول.', en:'First In, First Out — like a checkout line: whoever arrived first leaves first.'},
+  code:['#include <bits/stdc++.h>','using namespace std;','int main() {','  queue<int> q;      // empty','  q.push(10);        // enqueue','  q.push(20);        // enqueue','  q.push(30);        // enqueue','  cout << q.front(); // 10','  q.pop();           // dequeue 10','  cout << q.front(); // 20','  return 0;','}'],
+  prog:{ar:['البداية','enqueue 10','enqueue 20','enqueue 30','peek front','dequeue','النهاية'], en:['Start','enqueue 10','enqueue 20','enqueue 30','peek front','dequeue','Final']},
+  steps:[
+    {op:'queue() — init', line:3, sb:['0','—','—'], badges:['front = -1','rear = -1'], els:{},
+     ar:{t:'البداية: طابور فارغ', d:'القناة الزجاجية فاضية. الطابور بيشتغل بمؤشرين: front عند أول عنصر، و rear عند آخر عنصر دخل. ولأنه فاضي، المؤشرين لسه مش بيشاوروا على حاجة.'},
+     en:{t:'Start: an empty queue', d:'The glass channel is empty. A queue works with two markers: front at the oldest element and rear at the newest. While empty, neither points anywhere yet.'}},
+    {op:'enqueue(10)', line:4, sb:['1','10','10'], badges:['front = 0','rear = 0'], els:{qu_b10:'on',qu_guide:'on',qu_front:'on',qu_frontLine:'on',qu_rear:'on',qu_rearLine:'on'}, tf:{qu_rear:'translateX(-300px)',qu_rearLine:'translateX(-300px)'}, txt:{qu_frontTxt:'front → 10',qu_rearTxt:'rear → 10'},
+     ar:{t:'enqueue(10) — أول واحد يقف في الطابور', d:'العنصر 10 دخل من جهة المؤخرة واستقر في أول مكان. لأنه العنصر الوحيد، فهو في نفس الوقت الـ front والـ rear: أول واحد وآخر واحد.'},
+     en:{t:'enqueue(10) — first in line', d:'Element 10 entered from the rear side and settled in the first slot. Being the only element, it is both front and rear at once.'}},
+    {op:'enqueue(20)', line:5, sb:['2','10','20'], badges:['front = 0','rear = 1'], els:{qu_b10:'on',qu_b20:'on',qu_guide:'on',qu_front:'on',qu_frontLine:'on',qu_rear:'on',qu_rearLine:'on'}, tf:{qu_rear:'translateX(-150px)',qu_rearLine:'translateX(-150px)'}, txt:{qu_frontTxt:'front → 10',qu_rearTxt:'rear → 20'},
+     ar:{t:'enqueue(20) — بيقف ورا الـ 10', d:'العنصر 20 دخل من المؤخرة ووقف ورا 10 على طول. مؤشر rear اتحرك ليه، لكن front ثابت عند 10 لأنه الأقدم.'},
+     en:{t:'enqueue(20) — stands behind 10', d:'Element 20 entered from the rear and stood right behind 10. The rear marker moved to it, while front stays at 10, the oldest.'}},
+    {op:'enqueue(30)', line:6, sb:['3','10','30'], badges:['front = 0','rear = 2'], els:{qu_b10:'on',qu_b20:'on',qu_b30:'on',qu_guide:'on',qu_front:'on',qu_frontLine:'on',qu_rear:'on',qu_rearLine:'on'}, txt:{qu_frontTxt:'front → 10',qu_rearTxt:'rear → 30'},
+     ar:{t:'enqueue(30) — آخر الطابور', d:'العنصر 30 دخل وبقى هو الـ rear الجديد. الطابور بقى [10, 20, 30] من الواجهة للمؤخرة، وممنوع أي عنصر يدخل من النص أو من الواجهة.'},
+     en:{t:'enqueue(30) — the new rear', d:'Element 30 entered and became the new rear. The queue is now [10, 20, 30] front to rear, and nothing may enter from the middle or the front.'}},
+    {op:'front() → 10', line:7, sb:['3','10','30'], badges:['front = 0','rear = 2'], els:{qu_b10:'on',qu_b20:'on',qu_b30:'on',qu_front:'on',qu_frontLine:'on',qu_rear:'on',qu_rearLine:'on',qu_ring:'on'}, cls:{qu_ring:'ring-on'}, txt:{qu_frontTxt:'front → 10',qu_rearTxt:'rear → 30'},
+     ar:{t:'front() — مين دوره الجاي؟', d:'عملية front بتقرأ أقدم عنصر (10) من غير ما تخرّجه. هو اللي عليه الدور في الخروج، وباقي الطابور ما اتغيرش.'},
+     en:{t:'front() — who is next?', d:'front reads the oldest element (10) without removing it. It is the one whose turn comes next, and the rest of the queue is unchanged.'}},
+    {op:'dequeue() → 10', line:8, sb:['2','20','30'], badges:['front = 1','rear = 2'], els:{qu_b10:'s-outL',qu_b20:'on',qu_b30:'on',qu_front:'on',qu_frontLine:'on',qu_rear:'on',qu_rearLine:'on'}, tf:{qu_front:'translateX(150px)',qu_frontLine:'translateX(150px)'}, txt:{qu_frontTxt:'front → 20',qu_rearTxt:'rear → 30'},
+     ar:{t:'dequeue() — الـ 10 بيخرج من الواجهة', d:'الخروج بيحصل من الواجهة بس: العنصر 10 مشي، ومؤشر front اتقدم للعنصر 20. العناصر نفسها ما اتزحلقتش — المؤشر هو اللي اتحرك.'},
+     en:{t:'dequeue() — 10 leaves from the front', d:'Removal happens only at the front: element 10 left, and the front marker advanced to 20. The elements did not slide — the marker moved.'}},
+    {op:'front → 20', line:9, sb:['2','20','30'], badges:['front = 1','rear = 2'], els:{qu_b10:'s-gone',qu_b20:'on',qu_b30:'on',qu_front:'on',qu_frontLine:'on',qu_rear:'on',qu_rearLine:'on'}, tf:{qu_front:'translateX(150px)',qu_frontLine:'translateX(150px)'}, txt:{qu_frontTxt:'front → 20',qu_rearTxt:'rear → 30'},
+     ar:{t:'الحالة النهائية: [20, 30]', d:'الطابور بقى عنصرين: 20 في الواجهة و30 في المؤخرة. لو عملنا dequeue تاني هيخرج 20 قبل 30 — لأن اللي دخل الأول بيخرج الأول دايمًا.'},
+     en:{t:'Final state: [20, 30]', d:'The queue now holds two elements: 20 at the front and 30 at the rear. Another dequeue would take 20 before 30 — first in always leaves first.'}}
+  ]
+};
+
+LESSONS.linkedlist = {
+  name:{ar:'القائمة المترابطة', en:'Linked List'}, enName:'Linked List',
+  sub:{ar:'نودز متفرقة في الذاكرة، كل نود تعرف عنوان اللي بعدها — والسلسلة بتتربط بالمؤشرات.', en:'Scattered nodes in memory, each knowing the next address — pointers tie the chain together.'},
+  stage:{ar:'مسرح الأنيميشن — نودز وروابط next', en:'Animation stage — nodes and next links'},
+  codefile:'linked_list.cpp',
+  sblabels:{ar:['head','الحجم size','آخر نود tail'], en:['head','Size','Tail']},
+  tip:{key:'next', ar:'كل نود جزئين: data و next. والسلسلة بتنتهي لما next = nullptr — دي علامة الوقوف.', en:'Every node has two parts: data and next. The chain ends when next = nullptr — that is the stop sign.'},
+  code:['#include <bits/stdc++.h>','using namespace std;','struct Node { int data; Node* next; };','int main() {','  Node* head = nullptr;','  pushBack(head, 10);','  pushBack(head, 20);','  pushBack(head, 30);','  // traverse with temp','  insertAfter(head, 15); // after 10','  deleteLast(head);      // remove 30','  return 0;','}'],
+  prog:{ar:['فارغة','نود 10','إلحاق 20','إلحاق 30','traverse','إدراج 15','حذف الأخير'], en:['Empty','Node 10','Append 20','Append 30','Traverse','Insert 15','Delete last']},
+  steps:[
+    {op:'Node* head = nullptr;', line:4, sb:['nullptr','0','—'], badges:['head = nullptr','nodes = 0'], els:{ll_head:'on',ll_null:'on'}, tf:{ll_null:'translate(185px,0px)'},
+     ar:{t:'البداية: مفيش أي نود', d:'اللستة فاضية و head = nullptr. على عكس المصفوفة، مفيش خلايا محجوزة من الأول — كل نود هتتعمل لوحدها وقت ما نحتاجها.'},
+     en:{t:'Start: no nodes at all', d:'The list is empty and head = nullptr. Unlike an array, no cells are reserved up front — each node is created on its own when needed.'}},
+    {op:'pushBack(head, 10);', line:5, sb:['→ 10','1','10'], badges:['head → 10','nodes = 1'], els:{ll_head:'on',ll_n10:'on',ll_ah:'on',ll_null:'on'}, tf:{ll_null:'translate(288px,0px)'},
+     ar:{t:'أول نود: 10', d:'اتعملت نود فيها data = 10 و next = nullptr، و head بقى بيشاور عليها. النود ممكن تكون في أي مكان في الذاكرة — الرابط هو اللي بيعرّفنا مكانها.'},
+     en:{t:'First node: 10', d:'A node was created with data = 10 and next = nullptr, and head now points to it. The node can live anywhere in memory — the link is what tells us where.'}},
+    {op:'pushBack(head, 20);', line:6, sb:['→ 10','2','20'], badges:['head → 10','nodes = 2'], els:{ll_head:'on',ll_n10:'on',ll_n20:'on',ll_ah:'on',ll_as0:'on',ll_null:'on'}, tf:{ll_null:'translate(448px,0px)'},
+     ar:{t:'إلحاق 20 في الآخر', d:'النود الجديدة اتربطت من next بتاعة النود الأولى. لاحظ إن النودز مش لازم تكون جيران في الذاكرة زي المصفوفة — الترتيب محفوظ بالروابط مش بالأماكن.'},
+     en:{t:'Appending 20 at the end', d:'The new node was linked from the first node\u2019s next. Notice the nodes need not be memory neighbours like an array — order is kept by links, not by places.'}},
+    {op:'pushBack(head, 30);', line:7, sb:['→ 10','3','30'], badges:['head → 10','nodes = 3'], els:{ll_head:'on',ll_n10:'on',ll_n20:'on',ll_n30:'on',ll_ah:'on',ll_as0:'on',ll_as1:'on',ll_null:'on'}, tf:{ll_null:'translate(608px,0px)'},
+     ar:{t:'إلحاق 30: السلسلة كملت', d:'بقت السلسلة 10 ← 20 ← 30 و next بتاعة الأخيرة = nullptr. للإلحاق كان لازم نمشي من head لحد آخر نود — مفيش وصول مباشر لآخر عنصر.'},
+     en:{t:'Appending 30: chain complete', d:'The chain is now 10 → 20 → 30 with the last next = nullptr. Appending required walking from head to the final node — there is no direct access to the end.'}},
+    {op:'temp = temp->next;', line:8, sb:['→ 10','3','30'], badges:['temp → 30','nodes = 3'], els:{ll_head:'on',ll_n10:'on',ll_n20:'on',ll_n30:'on',ll_ah:'on',ll_as0:'on',ll_as1:'on',ll_null:'on',ll_ring:'on',ll_tempTxt:'on'}, tf:{ll_null:'translate(608px,0px)',ll_ring:'translateX(320px)',ll_tempTxt:'translateX(320px)'}, cls:{ll_ring:'ring-on'},
+     ar:{t:'اللفّ بـ temp لحد الآخر', d:'المؤشر temp مشي: 10 ثم 20 ثم 30، ووقف لما next بقت nullptr. الـ traverse في اللستة خطي — بنعدي على كل نود واحدة واحدة.'},
+     en:{t:'Traversing with temp to the end', d:'The temp pointer walked: 10, then 20, then 30, and stopped when next became nullptr. Traversal in a list is linear — every node, one by one.'}},
+    {op:'insertAfter(10, 15);', line:9, sb:['→ 10','4','30'], badges:['head → 10','nodes = 4'], els:{ll_head:'on',ll_n10:'on',ll_n15:'on',ll_n20:'on',ll_n30:'on',ll_ah:'on',ll_as0:'on',ll_as1:'on',ll_as2:'on',ll_null:'on'}, tf:{ll_n20:'translateX(160px)',ll_n30:'translateX(160px)',ll_null:'translate(748px,0px)'},
+     ar:{t:'إدراج 15 بعد الـ 10', d:'النود الجديدة دخلت في النص بتبديل رابطين بس: next بتاعة 10 بقت تشاور على 15، و next بتاعة 15 على 20. النودز 20 و30 اتزحلقوا في العرض بس — في الذاكرة محدش اتحرك من مكانه.'},
+     en:{t:'Inserting 15 after 10', d:'The new node slipped into the middle by rewiring just two links: 10\u2019s next now points to 15, and 15\u2019s next to 20. Nodes 20 and 30 only shifted on screen — in memory nobody moved.'}},
+    {op:'deleteLast();  // 30', line:10, sb:['→ 10','3','20'], badges:['head → 10','nodes = 3'], els:{ll_head:'on',ll_n10:'on',ll_n15:'on',ll_n20:'on',ll_n30:'s-gone',ll_ah:'on',ll_as0:'on',ll_as1:'on',ll_null:'on'}, tf:{ll_n20:'translateX(160px)',ll_n30:'translateX(160px)',ll_null:'translate(608px,0px)'},
+     ar:{t:'حذف الأخير: 30 بتخرج', d:'مشينا لحد النود اللي قبل الأخيرة (20) وخلّينا next بتاعتها = nullptr، فخرجت 30 من السلسلة. اللستة النهائية: 10 ← 15 ← 20.'},
+     en:{t:'Deleting the last: 30 leaves', d:'We walked to the node before last (20) and set its next = nullptr, so 30 dropped out of the chain. Final list: 10 → 15 → 20.'}}
+  ]
+};
+
+LESSONS.binarysearch = {
+  name:{ar:'البحث الثنائي', en:'Binary Search'}, enName:'Binary Search',
+  sub:{ar:'في مصفوفة مرتبة: كل تخمين في النص بيستبعد نص العناصر مرة واحدة.', en:'On a sorted array: every guess at the middle discards half the elements at once.'},
+  stage:{ar:'مسرح الأنيميشن — مصفوفة مرتبة ومؤشرات lo و mid و hi', en:'Animation stage — sorted array with lo, mid and hi markers'},
+  codefile:'binary_search.cpp',
+  sblabels:{ar:['lo','hi','mid'], en:['lo','hi','mid']},
+  tip:{key:'O(log n)', ar:'كل خطوة بتنصّف مساحة البحث — مليون عنصر بيحتاجوا حوالي 20 خطوة بس.', en:'Each step halves the search space — a million elements need only about 20 steps.'},
+  code:['#include <bits/stdc++.h>','using namespace std;','int main() {','  int a[7] = {3,8,15,21,27,34,42};','  int lo = 0, hi = 6, target = 8;','  int mid = (lo + hi) / 2;  // 3','  // a[3] = 21 > 8 → hi = mid - 1','  mid = (0 + 2) / 2;        // 1','  // a[1] = 8 → found!','  return 0;','}'],
+  prog:{ar:['المصفوفة','أول mid','استبعاد اليمين','mid جديد','اتلقى!','الخلاصة'], en:['The array','First mid','Discard right','New mid','Found!','Recap']},
+  steps:[
+    {op:'target = 8', line:3, sb:['—','—','—'], badges:['target = 8','n = 7'], els:{bs_c0:'on',bs_c1:'on',bs_c2:'on',bs_c3:'on',bs_c4:'on',bs_c5:'on',bs_c6:'on',bs_target:'on'},
+     ar:{t:'مصفوفة مرتبة وهدف: 8', d:'المصفوفة مرتبة تصاعديًا — ده شرط أساسي للبحث الثنائي. بندوّر على القيمة 8. بدل ما نمشي عنصر عنصر، هنقفز للنص كل مرة.'},
+     en:{t:'A sorted array and target: 8', d:'The array is sorted ascending — a hard requirement for binary search. We are looking for 8. Instead of stepping element by element, we jump to the middle each time.'}},
+    {op:'mid = (0 + 6) / 2 = 3', line:5, sb:['0','6','3'], badges:['a[mid] = 21','21 > 8'], els:{bs_c0:'on',bs_c1:'on',bs_c2:'on',bs_c3:'on',bs_c4:'on',bs_c5:'on',bs_c6:'on',bs_target:'on',bs_lo:'on',bs_hi:'on',bs_mid:'on',bs_ring:'on'}, tf:{bs_mid:'translate(395px,176px)',bs_ring:'translateX(270px)'}, txt:{bs_loTxt:'lo = 0',bs_hiTxt:'hi = 6',bs_midTxt:'mid = 3'},
+     ar:{t:'أول تخمين: النص = 21', d:'lo = 0 و hi = 6، فالمنتصف mid = 3 وقيمته 21. بما إن 21 أكبر من الهدف 8، يبقى الهدف — لو موجود — أكيد في النص الشمال.'},
+     en:{t:'First guess: the middle is 21', d:'With lo = 0 and hi = 6, mid = 3 and its value is 21. Since 21 is bigger than the target 8, the target — if present — must be in the left half.'}},
+    {op:'hi = mid - 1 = 2', line:6, sb:['0','2','—'], badges:['discard 27, 34, 42','left half only'], els:{bs_c0:'on',bs_c1:'on',bs_c2:'on',bs_c3:'on',bs_c4:'s-dim',bs_c5:'s-dim',bs_c6:'s-dim',bs_target:'on',bs_lo:'on',bs_hi:'on'}, tf:{bs_hi:'translateX(-360px)'}, txt:{bs_loTxt:'lo = 0',bs_hiTxt:'hi = 2'},
+     ar:{t:'استبعاد النص اليمين كله', d:'حرّكنا hi لـ mid - 1 = 2، فخرجت العناصر 27 و34 و42 من البحث مرة واحدة — من غير ما نبص عليها أصلًا. دي قوة التنصيف.'},
+     en:{t:'The whole right half is discarded', d:'We moved hi to mid - 1 = 2, so 27, 34 and 42 left the search all at once — without ever being examined. That is the power of halving.'}},
+    {op:'mid = (0 + 2) / 2 = 1', line:7, sb:['0','2','1'], badges:['a[mid] = 8','8 == target'], els:{bs_c0:'on',bs_c1:'on',bs_c2:'on',bs_c3:'on',bs_c4:'s-dim',bs_c5:'s-dim',bs_c6:'s-dim',bs_target:'on',bs_lo:'on',bs_hi:'on',bs_mid:'on',bs_ring:'on'}, tf:{bs_hi:'translateX(-360px)',bs_mid:'translate(215px,176px)',bs_ring:'translateX(90px)'}, txt:{bs_loTxt:'lo = 0',bs_hiTxt:'hi = 2',bs_midTxt:'mid = 1'},
+     ar:{t:'تخمين جديد في المساحة الصغيرة', d:'المساحة بقت من 0 لـ 2، والمنتصف الجديد mid = 1. قيمته 8 — ودي بالظبط القيمة اللي بندوّر عليها!'},
+     en:{t:'A new guess in the small space', d:'The space shrank to 0..2, and the new mid = 1. Its value is 8 — exactly what we are looking for!'}},
+    {op:'found at index 1', line:8, sb:['0','2','1'], badges:['found ✓','index = 1'], els:{bs_c0:'on',bs_c1:'on',bs_c2:'on',bs_c3:'on',bs_c4:'s-dim',bs_c5:'s-dim',bs_c6:'s-dim',bs_target:'on',bs_lo:'on',bs_hi:'on',bs_mid:'on',bs_ring:'on',bs_found:'on'}, tf:{bs_hi:'translateX(-360px)',bs_mid:'translate(215px,176px)',bs_ring:'translateX(90px)'}, cls:{bs_ring:'ring-on'}, txt:{bs_loTxt:'lo = 0',bs_hiTxt:'hi = 2',bs_midTxt:'mid = 1'},
+     ar:{t:'اتلقى! عند الفهرس 1', d:'لقينا الـ 8 في خطوتين بس. البحث الخطي كان ممكن يحتاج يعدي على عناصر أكتر، وكل ما المصفوفة تكبر الفرق بيبقى أضخم.'},
+     en:{t:'Found! At index 1', d:'We found 8 in just two guesses. Linear search could have taken more steps, and the bigger the array, the bigger the gap.'}},
+    {op:'steps: 2 of max 3', line:9, sb:['0','2','1'], badges:['log2(7) ≈ 3 steps','sorted only!'], els:{bs_c0:'on',bs_c1:'on',bs_c2:'on',bs_c3:'on',bs_c4:'s-dim',bs_c5:'s-dim',bs_c6:'s-dim',bs_target:'on',bs_found:'on'}, tf:{},
+     ar:{t:'الخلاصة: التنصيف يكسب', d:'مع 7 عناصر أقصى عدد خطوات 3، ومع 1000 عنصر 10 خطوات بس. بس افتكر الشرط الذهبي: البحث الثنائي ما بيشتغلش غير على بيانات مرتبة.'},
+     en:{t:'Recap: halving wins', d:'With 7 elements the worst case is 3 steps; with 1000 elements, only 10. But remember the golden rule: binary search only works on sorted data.'}}
+  ]
+};
+
+LESSONS.selectionsort = {
+  name:{ar:'الفرز بالاختيار', en:'Selection Sort'}, enName:'Selection Sort',
+  sub:{ar:'كل لفة بتلاقي أصغر عنصر في الجزء اللي لسه ما اتفرزش وتبدّله لمكانه الصح.', en:'Each pass finds the smallest element in the unsorted part and swaps it into place.'},
+  stage:{ar:'مسرح الأنيميشن — أعمدة الفرز بالاختيار', en:'Animation stage — selection sort columns'},
+  codefile:'selection_sort.cpp',
+  sblabels:{ar:['اللفة i','الأصغر min','اتفرز'], en:['Pass i','Minimum','Sorted']},
+  tip:{key:'min → swap', ar:'الفرز بالاختيار بيعمل على الأكثر تبديل واحد في كل لفة — بندوّر كتير وبنبدّل قليل.', en:'Selection sort makes at most one swap per pass — lots of searching, very few swaps.'},
+  code:['#include <bits/stdc++.h>','using namespace std;','int main() {','  int a[5] = {29, 10, 14, 37, 13};','  for (int i = 0; i < 4; i++) {','    int mn = i;  // index of min','    for (int j = i+1; j < 5; j++)','      if (a[j] < a[mn]) mn = j;','    swap(a[i], a[mn]);','  }','  return 0;','}'],
+  prog:{ar:['غير مرتبة','لفة 1: بحث','تبديل','لفة 2: بحث','تبديل','لفة 3','اتفرزت','لفة 4: بحث','النهاية'], en:['Unsorted','Pass 1: scan','Swap','Pass 2: scan','Swap','Pass 3','In place','Pass 4: scan','Done']},
+  steps:[
+    {op:'a = {29,10,14,37,13}', line:3, sb:['—','—','0'], badges:['unsorted','n = 5'], els:{ss_c29:'on',ss_c10:'on',ss_c14:'on',ss_c37:'on',ss_c13:'on'},
+     ar:{t:'أعمدة غير مرتبة', d:'خمس قيم: 29 و10 و14 و37 و13. فكرة الفرز بالاختيار بسيطة: كل لفة بنمسح الجزء اللي لسه ما اتفرزش، نلاقي أصغر قيمة، ونحطها في أوله بالتبديل.'},
+     en:{t:'Unsorted columns', d:'Five values: 29, 10, 14, 37, 13. Selection sort is simple: each pass scans the still-unsorted part, finds its smallest value, and swaps it to the front.'}},
+    {op:'pass 1: find min', line:6, sb:['0','10','0'], badges:['pass 1','min index = 1'], els:{ss_c29:'on',ss_c10:'on',ss_c14:'on',ss_c37:'on',ss_c13:'on',ss_ring:'on',ss_scan:'on'}, tf:{ss_ring:'translateX(120px)',ss_scan:'translateX(120px)'}, cls:{ss_c10:'is-min'}, txt:{ss_ringTxt:'min = 10'},
+     ar:{t:'اللفة 1: أصغر قيمة هي 10', d:'مسحنا الخمسة كلهم: 29 ثم 10 (أصغر جديد) ثم 14 و37 و13 — محدش غلب الـ 10. فهي أصغر عنصر في المصفوفة كلها ومكانها الصح الفهرس 0.'},
+     en:{t:'Pass 1: the minimum is 10', d:'We scanned all five: 29, then 10 (new minimum), then 14, 37 and 13 — nobody beat 10. It is the smallest element overall and belongs at index 0.'}},
+    {op:'swap(a[0], a[1])', line:8, sb:['0','10','1'], badges:['10 sorted ✓','swap 29 ↔ 10'], els:{ss_c29:'on',ss_c10:'on',ss_c14:'on',ss_c37:'on',ss_c13:'on'}, tf:{ss_c29:'translateX(120px)',ss_c10:'translateX(-120px)'}, cls:{ss_c10:'is-sorted'},
+     ar:{t:'التبديل: 10 بتروح لمكانها', d:'بدّلنا 10 مع اللي في الفهرس 0 (الـ 29). دلوقتي أول خانة اتقفلت نهائيًا ومش هنلمسها تاني — الجزء المفرز بيكبر من الشمال.'},
+     en:{t:'Swap: 10 takes its place', d:'We swapped 10 with the element at index 0 (the 29). The first slot is now locked forever — the sorted part grows from the left.'}},
+    {op:'pass 2: find min', line:6, sb:['1','13','1'], badges:['pass 2','min index = 4'], els:{ss_c29:'on',ss_c10:'on',ss_c14:'on',ss_c37:'on',ss_c13:'on',ss_ring:'on',ss_scan:'on'}, tf:{ss_c29:'translateX(120px)',ss_c10:'translateX(-120px)',ss_ring:'translateX(480px)',ss_scan:'translateX(480px)'}, cls:{ss_c10:'is-sorted',ss_c13:'is-min'}, txt:{ss_ringTxt:'min = 13'},
+     ar:{t:'اللفة 2: أصغر الباقي هي 13', d:'المسح دلوقتي من الفهرس 1 لآخر المصفوفة: 29 و14 و37 و13. الأصغر هي 13 عند الفهرس 4 — وهي اللي هتتبدل لمقدمة الجزء غير المفرز.'},
+     en:{t:'Pass 2: the minimum of the rest is 13', d:'Scanning now runs from index 1 to the end: 29, 14, 37, 13. The minimum is 13 at index 4 — it will swap to the front of the unsorted part.'}},
+    {op:'swap(a[1], a[4])', line:8, sb:['1','13','2'], badges:['13 sorted ✓','swap 29 ↔ 13'], els:{ss_c29:'on',ss_c10:'on',ss_c14:'on',ss_c37:'on',ss_c13:'on'}, tf:{ss_c29:'translateX(480px)',ss_c10:'translateX(-120px)',ss_c13:'translateX(-360px)'}, cls:{ss_c10:'is-sorted',ss_c13:'is-sorted'},
+     ar:{t:'التبديل: 13 ورا الـ 10', d:'بدّلنا 13 مع الـ 29 اللي كانت عند الفهرس 1. بقى عندنا [10, 13] مفرزين، والباقي [14, 37, 29] لسه برّه.'},
+     en:{t:'Swap: 13 right after 10', d:'We swapped 13 with the 29 sitting at index 1. Now [10, 13] are sorted, and [14, 37, 29] are still unsorted.'}},
+    {op:'pass 3: min = 14', line:6, sb:['2','14','2'], badges:['pass 3','min already home'], els:{ss_c29:'on',ss_c10:'on',ss_c14:'on',ss_c37:'on',ss_c13:'on',ss_ring:'on',ss_scan:'on'}, tf:{ss_c29:'translateX(480px)',ss_c10:'translateX(-120px)',ss_c13:'translateX(-360px)',ss_ring:'translateX(240px)',ss_scan:'translateX(240px)'}, cls:{ss_c10:'is-sorted',ss_c13:'is-sorted',ss_c14:'is-min'}, txt:{ss_ringTxt:'min = 14'},
+     ar:{t:'اللفة 3: الأصغر في مكانه أصلًا', d:'مسحنا [14, 37, 29] ولقينا الأصغر هو 14 — وهي أصلًا عند الفهرس 2، أول الجزء غير المفرز. يعني اللفة دي من غير تبديل فعلي.'},
+     en:{t:'Pass 3: the minimum is already home', d:'We scanned [14, 37, 29] and the minimum is 14 — already sitting at index 2, the front of the unsorted part. This pass needs no real swap.'}},
+    {op:'a[2] = 14 sorted', line:8, sb:['2','14','3'], badges:['14 sorted ✓','no swap'], els:{ss_c29:'on',ss_c10:'on',ss_c14:'on',ss_c37:'on',ss_c13:'on'}, tf:{ss_c29:'translateX(480px)',ss_c10:'translateX(-120px)',ss_c13:'translateX(-360px)'}, cls:{ss_c10:'is-sorted',ss_c13:'is-sorted',ss_c14:'is-sorted'},
+     ar:{t:'الـ 14 اتقفلت في مكانها', d:'من غير ما تتحرك، الـ 14 انضمت للجزء المفرز: [10, 13, 14]. فاضل عنصرين بس: 37 و29.'},
+     en:{t:'14 locked in place', d:'Without moving at all, 14 joined the sorted part: [10, 13, 14]. Only two elements remain: 37 and 29.'}},
+    {op:'pass 4: find min', line:6, sb:['3','29','3'], badges:['pass 4','min index = 4'], els:{ss_c29:'on',ss_c10:'on',ss_c14:'on',ss_c37:'on',ss_c13:'on',ss_ring:'on',ss_scan:'on'}, tf:{ss_c29:'translateX(480px)',ss_c10:'translateX(-120px)',ss_c13:'translateX(-360px)',ss_ring:'translateX(480px)',ss_scan:'translateX(480px)'}, cls:{ss_c10:'is-sorted',ss_c13:'is-sorted',ss_c14:'is-sorted',ss_c29:'is-min'}, txt:{ss_ringTxt:'min = 29'},
+     ar:{t:'اللفة الأخيرة: 29 أصغر من 37', d:'المقارنة الأخيرة بين عنصرين: 29 أصغر من 37، فالـ 29 هي اللي هتتقدم للفهرس 3، والـ 37 هتترحل لآخر مكان.'},
+     en:{t:'Final pass: 29 beats 37', d:'The last comparison is between two elements: 29 is smaller than 37, so 29 moves up to index 3 and 37 falls back to the last slot.'}},
+    {op:'sorted: {10,13,14,29,37}', line:8, sb:['3','29','5'], badges:['sorted ✓','{10, 13, 14, 29, 37}'], els:{ss_c29:'on',ss_c10:'on',ss_c14:'on',ss_c37:'on',ss_c13:'on'}, tf:{ss_c29:'translateX(360px)',ss_c10:'translateX(-120px)',ss_c13:'translateX(-360px)',ss_c37:'translateX(120px)'}, cls:{ss_c10:'is-sorted',ss_c13:'is-sorted',ss_c14:'is-sorted',ss_c29:'is-sorted',ss_c37:'is-sorted'},
+     ar:{t:'اتفرزت بالكامل', d:'بعد التبديل الأخير بقت المصفوفة [10, 13, 14, 29, 37]. لاحظ العدد: 4 لفات و4 تبديلات بس على الأكثر — الفرز بالاختيار بيبدّل قليل مهما كبرت المصفوفة.'},
+     en:{t:'Fully sorted', d:'After the final swap the array is [10, 13, 14, 29, 37]. Notice the count: 4 passes and at most 4 swaps — selection sort swaps very little, no matter the size.'}}
+  ]
+};
+
+/* ================= UI strings (English) ================= */
+var I18N = { en:{ play:'Play', pause:'Pause' } };
+
+/* ================= Engine ================= */
+var lang = 'en', cur = 'pointer', idx = 0, timer = null;
+function $(id){ return document.getElementById(id); }
+function L(){ return LESSONS[cur]; }
+
+function buildNav(){
+  var html = '';
+  for(var i = 0; i < ORDER.length; i++){
+    var k = ORDER[i], les = LESSONS[k];
+    html += '<button type="button" class="lesson-btn' + (k === cur ? ' active' : '') + '" data-lesson="' + k + '">' + les.name.en + '</button>';
+  }
+  $('lessonNav').innerHTML = html;
+  var btns = $('lessonNav').querySelectorAll('.lesson-btn');
+  for(var j = 0; j < btns.length; j++){
+    btns[j].addEventListener('click', function(){ setLesson(this.getAttribute('data-lesson')); });
+  }
+}
+function setLesson(k){ stopPlay(); cur = k; idx = 0; buildNav(); render(); }
+
+function renderCode(lines, active){
+  var html = '';
+  for(var i = 0; i < lines.length; i++){
+    var txt = lines[i].replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    html += '<span class="' + (i === active ? 'ln active' : 'ln') + '">' + (txt || ' ') + '</span>';
+  }
+  $('codeBox').innerHTML = html;
+}
+function renderProgress(){
+  var labels = L().prog[lang], html = '';
+  for(var i = 0; i < L().steps.length; i++){
+    html += '<li class="' + (i === idx ? 'active' : (i < idx ? 'done' : '')) + '">' + (i + 1) + '<small>' + labels[i] + '</small></li>';
+  }
+  $('progress').innerHTML = html;
+}
+function applyGeneric(s){
+  var scene = $('scene-' + cur);
+  var dyns = scene.querySelectorAll('.dyn');
+  for(var i = 0; i < dyns.length; i++){
+    var el = dyns[i], id = el.getAttribute('id');
+    if(!id) continue;
+    var st = (s.els && s.els[id]) || el.getAttribute('data-def') || 's-on';
+    var extra = (s.cls && s.cls[id]) || '';
+    el.setAttribute('class', 'dyn ' + st + (extra ? ' ' + extra : ''));
+    el.style.transform = (s.tf && s.tf[id]) ? s.tf[id] : '';
+  }
+  if(s.txt){ for(var k in s.txt){ var t = $(k); if(t) t.textContent = s.txt[k]; } }
+}
+function applyStack(s){
+  var ids = ['blk10','blk20','blk30'];
+  for(var i = 0; i < ids.length; i++){
+    $(ids[i]).setAttribute('class', 'blk ' + (s.blocks[ids[i]] || 'hidden'));
+  }
+  var ring = $('peekRing');
+  ring.setAttribute('opacity', s.peek ? '1' : '0');
+  ring.setAttribute('class', s.peek ? 'peek-on' : '');
+  var dg = $('dropGuide'); if(dg) dg.style.opacity = s.guide ? '1' : '0';
+  var ptr = $('topPtr');
+  if(s.ptrY === null){ ptr.style.opacity = '0'; }
+  else{
+    ptr.style.opacity = '1';
+    ptr.style.transform = 'translateY(' + (s.ptrY + 4) + 'px)';
+    $('topPtrText').textContent = 'top → ' + s.sb[2];
+  }
+}
+function render(){
+  var les = L(), s = les.steps[idx];
+  for(var i = 0; i < ORDER.length; i++){
+    $('scene-' + ORDER[i]).classList.toggle('active', ORDER[i] === cur);
+  }
+  $('lessonH1').textContent = les.name.en;
+  $('lessonSub').textContent = les.sub[lang];
+  $('stageTitleText').textContent = les.stage[lang];
+  if(les.texts && les.texts[lang]){
+    for(var tk in les.texts[lang]){ var te = $(tk); if(te) te.textContent = les.texts[lang][tk]; }
+  }
+  if(les.custom) applyStack(s); else applyGeneric(s);
+  $('opLabel').textContent = s.op;
+  $('stepTitle').textContent = s[lang].t;
+  $('stepDesc').textContent = s[lang].d;
+  for(var b = 0; b < 3; b++){
+    $('sbL' + (b + 1)).textContent = les.sblabels[lang][b];
+    $('sbV' + (b + 1)).textContent = s.sb[b];
+  }
+  $('badge1').textContent = s.badges[0];
+  $('badge2').textContent = s.badges[1];
+  $('codeFile').textContent = les.codefile;
+  $('tipKey').textContent = les.tip.key;
+  $('tipText').textContent = les.tip[lang];
+  renderCode(les.code, s.line);
+  renderProgress();
+  $('prevBtn').disabled = idx === 0;
+  $('nextBtn').disabled = idx === les.steps.length - 1;
+  if(idx === les.steps.length - 1) stopPlay();
+}
+function applyLang(){
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+  buildNav();
+  updatePlayBtn();
+  render();
+}
+function updatePlayBtn(){
+  $('playBtn').innerHTML = timer ? '⏸ <span>' + I18N[lang].pause + '</span>' : '▶ <span>' + I18N[lang].play + '</span>';
+}
+function stopPlay(){ if(timer){ clearInterval(timer); timer = null; } updatePlayBtn(); }
+function startPlay(){
+  if(idx === L().steps.length - 1) idx = 0;
+  timer = setInterval(function(){
+    if(idx < L().steps.length - 1){ idx++; render(); } else { stopPlay(); }
+  }, parseInt($('speedSel').value, 10));
+  updatePlayBtn(); render();
+}
+$('nextBtn').addEventListener('click', function(){ stopPlay(); if(idx < L().steps.length - 1){ idx++; render(); } });
+$('prevBtn').addEventListener('click', function(){ stopPlay(); if(idx > 0){ idx--; render(); } });
+$('resetBtn').addEventListener('click', function(){ stopPlay(); idx = 0; render(); });
+$('playBtn').addEventListener('click', function(){ timer ? stopPlay() : startPlay(); });
+$('speedSel').addEventListener('change', function(){ if(timer){ stopPlay(); startPlay(); } });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'ArrowRight'){ stopPlay(); if(idx < L().steps.length - 1){ idx++; render(); } }
+  if(e.key === 'ArrowLeft'){ stopPlay(); if(idx > 0){ idx--; render(); } }
+});
+buildScenes();
+applyLang();
+</script>
+</body>
+</html>
